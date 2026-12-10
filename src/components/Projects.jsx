@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { ArrowRight, Play } from 'lucide-react'
+import { ArrowRight, ExternalLink, Play, Video } from 'lucide-react'
 import { projects } from '../data/profile'
 import { GithubIcon, Reveal, SectionHeader } from './ui'
+import ClusterDemo from './demos/ClusterDemo'
 import RosterDemo from './demos/RosterDemo'
-import { BookitDemo, CartDemo, ChatbotDemo, FleetDemo } from './demos/OtherDemos'
+import { BookitDemo, ChatbotDemo, FleetDemo, ShopDemo } from './demos/OtherDemos'
 
 const DEMOS = {
+  clusterradar: ClusterDemo,
   'smart-roster': RosterDemo,
   'ai-chatbot': ChatbotDemo,
   bookit: BookitDemo,
-  ecommerce: CartDemo,
-  'vehicle-rental': FleetDemo,
+  ecommerce: ShopDemo,
+  fleetflow: FleetDemo,
 }
 
 // Card that tilts in 3D toward the pointer
@@ -61,9 +63,9 @@ export default function Projects() {
 
   return (
     <section id="projects" className="mx-auto max-w-7xl px-6 lg:px-8 pt-32">
-      <SectionHeader index="03" eyebrow="Production Functions" title="Deployed systems." sub="Invoke one to see it run." />
+      <SectionHeader index="03" eyebrow="Project Functions" title="Systems I've built." sub="Invoke one to try a small demo." />
 
-      <div className="-mx-6 px-6 flex lg:grid lg:grid-cols-5 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 [scrollbar-width:none] [perspective:1000px]">
+      <div className="-mx-6 px-6 flex lg:grid lg:grid-cols-3 xl:grid-cols-6 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 [scrollbar-width:none] [perspective:1000px]">
         {projects.map((p, i) => {
           const on = p.id === activeId
           return (
@@ -115,9 +117,21 @@ export default function Projects() {
                     ))}
                   </div>
                   <div className="mt-7 flex flex-wrap gap-3">
-                    <a href={active.code} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                      <GithubIcon size={16} /> View code
-                    </a>
+                    {active.live && (
+                      <a href={active.live} target="_blank" rel="noreferrer" className="btn btn-primary">
+                        <ExternalLink size={16} /> Live site
+                      </a>
+                    )}
+                    {active.code && (
+                      <a href={active.code} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                        <GithubIcon size={16} /> View code
+                      </a>
+                    )}
+                    {active.video && (
+                      <a href={active.video} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                        <Video size={16} /> Watch demo
+                      </a>
+                    )}
                     {active.caseStudy && (
                       <Link to={active.caseStudy} className="btn btn-primary">
                         Case study <ArrowRight size={16} />

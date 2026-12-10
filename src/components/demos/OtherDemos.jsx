@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Car, Check, ChevronRight, Minus, Plus, RotateCcw, ShoppingCart, Stethoscope } from 'lucide-react'
+import { Car, Check, ChevronRight, RotateCcw, Stethoscope } from 'lucide-react'
 
 // Small, honest illustrations of each project's flow. Not the real apps.
 
-function Shell({ label, children, onReset }) {
+function Shell({ label, children, onReset, note = 'An illustration of the flow, not the live app.' }) {
   return (
     <div className="rounded-2xl border border-line bg-surface-solid p-4 sm:p-5">
       <div className="flex items-center justify-between mb-4">
@@ -16,7 +16,7 @@ function Shell({ label, children, onReset }) {
         )}
       </div>
       {children}
-      <p className="mt-3 text-[11px] text-muted">An illustration of the flow, not the live app.</p>
+      <p className="mt-3 text-[11px] text-muted">{note}</p>
     </div>
   )
 }
@@ -169,57 +169,87 @@ export function BookitDemo() {
   )
 }
 
-/* ── Flask e-commerce cart + REST log ─────────────────── */
+/* ── Flask shop: checkout → payment → order admin ─────── */
 const PRODUCTS = [
-  { id: 1, name: 'Wireless Mouse', price: 799 },
-  { id: 2, name: 'USB-C Hub', price: 1499 },
-  { id: 3, name: 'Laptop Stand', price: 1199 },
+  { id: 1, category: 'mens', name: 'Oxford Shirt', price: 1299 },
+  { id: 2, category: 'mens', name: 'Denim Jacket', price: 2499 },
+  { id: 3, category: 'womens', name: 'Linen Dress', price: 1899 },
 ]
-export function CartDemo() {
-  const [cart, setCart] = useState({})
-  const [log, setLog] = useState([{ t: 'POST /api/auth/login → 200 · session ok', tone: 'ok' }])
-  const [paid, setPaid] = useState(false)
-  const add = (p, d) => {
-    setPaid(false)
-    setCart((c) => {
-      const q = Math.max(0, (c[p.id] || 0) + d)
-      return { ...c, [p.id]: q }
-    })
-    setLog((l) => [...l.slice(-5), { t: d > 0 ? `POST /api/cart {id:${p.id}} → 201` : `DELETE /api/cart/${p.id} → 204`, tone: 'cyan' }])
+const STATUSES = ['Pending', 'Picked', 'Packed', 'Shipped']
+const SHOP_START = [{ t: 'GET /landing → 200', tone: 'ok' }]
+
+export function ShopDemo() {
+  const [item, setItem] = useState(null)
+  const [orders, setOrders] = useState([])
+  const [log, setLog] = useState(SHOP_START)
+  const push = (...lines) => setLog((l) => [...l, ...lines].slice(-7))
+
+  const open = (p) => {
+    setItem(p)
+    push({ t: `GET /checkout?category=${p.category}&id=${p.id} → 200`, tone: 'cyan' })
   }
-  const total = PRODUCTS.reduce((s, p) => s + (cart[p.id] || 0) * p.price, 0)
-  const checkout = () => {
-    setLog((l) => [...l.slice(-3), { t: 'POST /api/checkout → 200', tone: 'ok' }, { t: 'SQL Server: INSERT INTO Orders … 1 row', tone: 'violet' }])
-    setPaid(true)
-    setCart({})
+  const place = () => {
+    const id = 101 + orders.length
+    setOrders((o) => [{ id, name: item.name, status: 0 }, ...o].slice(0, 3))
+    push({ t: 'POST /checkout', tone: 'cyan' }, { t: 'SQL Server: INSERT INTO Orders', tone: 'violet' }, { t: `302 → /payment?order_id=${id}`, tone: 'ok' })
+    setItem(null)
   }
+  const advance = (o) => {
+    setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status: x.status + 1 } : x)))
+    push({ t: 'POST /admin/update_status', tone: 'cyan' }, { t: `SQL Server: UPDATE Orders #${o.id}`, tone: 'violet' })
+  }
+  const small = 'text-xs font-semibold px-3 h-9 rounded-lg'
+
   return (
-    <Shell label="FLASK SHOP · /api" onReset={() => { setCart({}); setPaid(false); setLog([{ t: 'POST /api/auth/login → 200 · session ok', tone: 'ok' }]) }}>
+    <Shell
+      label="PRODUCTIFY · Flask + SQL Server"
+      onReset={() => {
+        setItem(null)
+        setOrders([])
+        setLog(SHOP_START)
+      }}
+    >
       <div className="grid sm:grid-cols-[1.2fr_1fr] gap-3">
         <div className="space-y-2">
           {PRODUCTS.map((p) => (
             <div key={p.id} className="flex items-center gap-3 p-2.5 rounded-xl border border-line">
               <span className="text-sm flex-1">{p.name}</span>
               <span className="font-mono text-xs text-muted">₹{p.price}</span>
-              <div className="flex items-center gap-1">
-                <button onClick={() => add(p, -1)} disabled={!cart[p.id]} className="grid place-items-center w-7 h-7 rounded-md border border-line disabled:opacity-30" aria-label={`Remove ${p.name}`}><Minus size={12} /></button>
-                <span className="w-5 text-center font-mono text-xs">{cart[p.id] || 0}</span>
-                <button onClick={() => add(p, 1)} className="grid place-items-center w-7 h-7 rounded-md border border-line hover:border-cyan" aria-label={`Add ${p.name}`}><Plus size={12} /></button>
-              </div>
+              <button onClick={() => open(p)} aria-pressed={item?.id === p.id} className={`${small} border border-line hover:border-line-strong`}>
+                Buy
+              </button>
             </div>
           ))}
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-sm inline-flex items-center gap-2"><ShoppingCart size={15} className="text-cyan-ink" /> Total <b className="font-mono">₹{total}</b></span>
-            <button onClick={checkout} disabled={!total} className="text-xs font-semibold px-3 py-2 rounded-lg bg-gradient-brand text-[#05070d] disabled:opacity-40">
-              {paid ? 'Order placed ✓' : 'Checkout'}
-            </button>
-          </div>
+          <button onClick={place} disabled={!item} className={`${small} w-full bg-gradient-brand text-[#05070d] disabled:opacity-40`}>
+            {item ? `Place order for ${item.name}` : 'Choose a product'}
+          </button>
         </div>
-        <div className="rounded-xl border border-line p-3 h-48 overflow-hidden">
-          <p className="font-mono text-[10px] text-muted mb-2">request log</p>
-          {log.map((l, i) => <LogLine key={i + l.t} tone={l.tone}>{l.t}</LogLine>)}
+        <div className="rounded-xl border border-line p-3 min-h-48 overflow-hidden">
+          <p className="font-mono text-[11px] text-muted mb-2">request log</p>
+          {log.map((l, i) => (
+            <LogLine key={i + l.t} tone={l.tone}>
+              {l.t}
+            </LogLine>
+          ))}
         </div>
       </div>
+      {orders.length > 0 && (
+        <div className="mt-3 rounded-xl border border-line p-3">
+          <p className="font-mono text-[11px] text-muted mb-2">/admin/orders</p>
+          {orders.map((o) => (
+            <div key={o.id} className="flex items-center gap-3 min-h-10 text-xs">
+              <span className="font-mono text-muted">#{o.id}</span>
+              <span className="flex-1">{o.name}</span>
+              <span className={o.status === 3 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted'}>{STATUSES[o.status]}</span>
+              {o.status < 3 && (
+                <button onClick={() => advance(o)} className={`${small} border border-line hover:border-line-strong`}>
+                  Mark {STATUSES[o.status + 1].toLowerCase()}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </Shell>
   )
 }
@@ -265,7 +295,7 @@ export function FleetDemo() {
     setBooked(nb)
   }
   return (
-    <Shell label="FLEET ADMIN · real-time">
+    <Shell label="FLEETFLOW · planned fleet board" note="A preview of the planned booking flow. The app is still being built.">
       <div className="flex gap-3 mb-3 text-xs font-mono">
         <span className="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">{FLEET.length - booked.size} available</span>
         <span className="px-2 py-1 rounded-md bg-[color-mix(in_srgb,var(--violet)_14%,transparent)] text-violet-ink">{booked.size} booked</span>

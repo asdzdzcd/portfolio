@@ -1,41 +1,44 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowLeft, ArrowRight, Cpu, LayoutGrid, ShieldCheck, Workflow } from 'lucide-react'
-import { profile } from '../data/profile'
+import { ArrowLeft, ArrowRight, Cpu, LayoutGrid, ShieldCheck, Video, Workflow } from 'lucide-react'
+import { projects } from '../data/profile'
 import { GithubIcon, Reveal, spotlightHandlers } from '../components/ui'
 import RosterDemo from '../components/demos/RosterDemo'
 import { Footer } from '../components/Contact'
 import { ScrollProgress } from './Home'
 
+const project = projects.find((p) => p.id === 'smart-roster')
+const next = projects.find((p) => p.id === 'clusterradar')
+
 const stats = [
-  { n: '30', label: 'Employees scheduled', text: 'Mandatory rest days, leave requests and shift caps enforced every month.' },
-  { n: '20', label: 'Brands covered', text: 'Multi-brand coverage rules balanced across the whole month.' },
-  { n: '31', label: 'Automated tests', text: 'Solver constraints, leave edge cases and backup rankings verified.' },
+  { n: '30', label: 'Employees scheduled', text: 'Sample team of 26 agents and 4 pod leads, with rest days, leave and work-day limits enforced.' },
+  { n: '20', label: 'Brands covered', text: 'Some run on one dedicated person, others share a team. The same rule handles both.' },
+  { n: '31', label: 'Automated tests', text: 'Solver rules, leave edge cases, backup ranking and the full leave-to-fix flow.' },
 ]
 
 const story = [
   {
     k: '01 / The problem',
-    h: 'Manual roster bottlenecks',
-    p: 'Assigning 30 staff across 20 brand counters by hand took hours. Last-minute leave caused understaffed shifts, rest-rule violations and guesswork when finding a qualified backup.',
+    h: 'One leave request can break a month',
+    p: 'A support team covers customer support, abandoned carts, failed deliveries and retention for 20 online brands, each with its own working days. When the only trained person takes leave, someone has to spot the gap and find a backup who is free and within the rest rules.',
   },
   {
     k: '02 / The solution',
-    h: 'Constraint solver + conflict engine',
-    p: 'A FastAPI backend uses Google OR-Tools to generate monthly rosters that respect leave, rest and coverage rules. A separate conflict engine flags coverage gaps and ranks eligible backups.',
+    h: 'Solver proposes, validator verifies',
+    p: 'Google OR-Tools generates the month. A separate rules engine, with no solver code in it, checks every roster and manual edit. Each gap gets a plain reason and a ranked list of backups, and the manager makes the final call.',
   },
   {
     k: '03 / Reliability',
     h: '31 automated tests',
-    p: 'The scheduling rules, leave handling and backup ranking are covered by 31 automated tests, so changes to the rules can be made with confidence.',
+    p: 'The same input always produces the same roster. Tests cover the scheduling rules, leave handling and backup ranking, and publishing is blocked while any coverage gap remains.',
   },
 ]
 
 const pipeline = [
-  { icon: LayoutGrid, t: 'React frontend', d: 'Roster grid, leave inputs and conflict alerts.' },
+  { icon: LayoutGrid, t: 'React frontend', d: 'TypeScript roster grid, leave dialog and conflict drawer.' },
   { icon: Workflow, t: 'FastAPI layer', d: 'Validated REST endpoints between UI and engine.' },
   { icon: Cpu, t: 'OR-Tools solver', d: 'Constraint model for rest, leave and brand rules.' },
-  { icon: ShieldCheck, t: 'Conflict engine', d: 'Flags gaps and ranks eligible backup staff.' },
+  { icon: ShieldCheck, t: 'Validator', d: 'Finds gaps, then ranks backups with pass or fail reasons.' },
 ]
 
 export default function SmartRosterCaseStudy() {
@@ -48,7 +51,7 @@ export default function SmartRosterCaseStudy() {
             <ArrowLeft size={16} /> Back to portfolio
           </Link>
           <span className="hidden sm:block font-mono text-xs text-muted">case-study / smart-roster</span>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border text-sm font-semibold text-cyan-ink border-[color-mix(in_srgb,var(--cyan)_45%,transparent)]">
+          <a href={project.code} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border text-sm font-semibold text-cyan-ink border-[color-mix(in_srgb,var(--cyan)_45%,transparent)]">
             <GithubIcon size={16} /> View source
           </a>
         </nav>
@@ -61,15 +64,18 @@ export default function SmartRosterCaseStudy() {
             Smart Roster <span className="text-gradient">Management System</span>
           </h1>
           <p className="mt-6 text-lg text-muted max-w-2xl leading-relaxed">
-            An automated monthly scheduling engine that generates rule-compliant rosters for 30 employees across 20 brands, replacing manual spreadsheet juggling with Google OR-Tools.
+            A roster tool for support teams that serve online brands. It plans a month for 30 employees across 20 brands, then helps the manager fix every coverage gap that leave creates.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {['React', 'FastAPI', 'Google OR-Tools', 'Python', '31 automated tests'].map((t) => (
+            {project.tags.map((t) => (
               <span key={t} className="mono-tag">
                 {t}
               </span>
             ))}
           </div>
+          <a href={project.video} target="_blank" rel="noreferrer" className="btn btn-primary mt-8">
+            <Video size={16} /> Watch the demo video
+          </a>
         </motion.div>
 
         <div className="mt-16 grid md:grid-cols-3 gap-4">
@@ -153,8 +159,8 @@ export default function SmartRosterCaseStudy() {
             <p className="font-mono text-[11px] tracking-wider text-muted">NEXT PROJECT</p>
             <div className="mt-3 flex items-center justify-between gap-6">
               <div>
-                <h3 className="font-display text-3xl font-bold">Cloud-Based AI Chatbot System</h3>
-                <p className="mt-2 text-muted">AWS Lex, Lambda intent fulfillment, Cognito auth &amp; Amazon S3</p>
+                <h3 className="font-display text-3xl font-bold">{next.name}</h3>
+                <p className="mt-2 text-muted">{next.oneLine}</p>
               </div>
               <span className="grid place-items-center w-14 h-14 rounded-full bg-gradient-brand text-[#05070d] group-hover:translate-x-1 transition-transform shrink-0">
                 <ArrowRight />

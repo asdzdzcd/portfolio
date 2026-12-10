@@ -76,7 +76,7 @@ export default function RosterDemo() {
   return (
     <div className="rounded-2xl border border-line bg-surface-solid p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <p className="font-mono text-[11px] text-muted tracking-wider">LIVE SOLVER SANDBOX · BRAND #04</p>
+        <p className="font-mono text-[11px] text-muted tracking-wider">CONFLICT ENGINE · SAMPLE BRAND</p>
         <div className="flex gap-2">
           <button onClick={fix} disabled={!gaps.length} className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-gradient-brand text-[#05070d] disabled:opacity-40 disabled:cursor-not-allowed">
             <Sparkles size={13} /> Apply backups

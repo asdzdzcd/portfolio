@@ -25,8 +25,11 @@ npm run preview    # serve the production build
 | Smart Roster case study page | `src/pages/SmartRosterCaseStudy.jsx` |
 | Photo and resume PDF | `public/amanpreet.jpg`, `public/Amanpreet_Singh_Sardar_CV.pdf` |
 
-Each project's `code` link currently points to your GitHub profile. Replace it with the
-repo URL in `src/data/profile.js`, and add a `live` URL if you want a live-demo button.
+Each project in `src/data/profile.js` can have a `code` (repo), `video`, `live` and `caseStudy`
+link. A button only shows when its link is set.
+
+The ClusterRadar demo runs the project's real detection rule, ported to `src/lib/clusters.js`.
+If you change `detection.py` in that repo, update the port too.
 
 ## Deploy on AWS Amplify
 
