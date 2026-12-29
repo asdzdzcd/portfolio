@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Car, Check, ChevronRight, RotateCcw, Stethoscope } from 'lucide-react'
+import { motion } from 'motion/react'
+import { Car, ChevronRight, RotateCcw } from 'lucide-react'
 
 // Small, honest illustrations of each project's flow. Not the real apps.
 
@@ -77,94 +77,6 @@ export function ChatbotDemo() {
       >
         {done ? 'Booking complete' : 'Send next message'} <ChevronRight size={14} />
       </button>
-    </Shell>
-  )
-}
-
-/* ── BookIt multi-step booking ────────────────────────── */
-const DOCTORS = [
-  { name: 'Dr. Mehta', spec: 'Cardiologist' },
-  { name: 'Dr. Rao', spec: 'Dermatologist' },
-  { name: 'Dr. Kapoor', spec: 'Pediatrician' },
-]
-const SLOTS = ['09:30', '10:30', '12:00', '15:30', '17:00']
-
-export function BookitDemo() {
-  const [step, setStep] = useState(0)
-  const [doc, setDoc] = useState(null)
-  const [slot, setSlot] = useState(null)
-  const [name, setName] = useState('')
-  const [err, setErr] = useState('')
-  const reset = () => {
-    setStep(0)
-    setDoc(null)
-    setSlot(null)
-    setName('')
-    setErr('')
-  }
-  const steps = ['Doctor', 'Slot', 'Details', 'Done']
-  return (
-    <Shell label="BOOKIT · amplifyapp.com" onReset={reset}>
-      <ol className="flex items-center gap-2 mb-4">
-        {steps.map((s, i) => (
-          <li key={s} className="flex items-center gap-2 text-[11px] font-mono">
-            <span className={`grid place-items-center w-5 h-5 rounded-full border ${i <= step ? 'bg-cyan text-[#05070d] border-transparent' : 'border-line text-muted'}`}>{i < step ? <Check size={11} /> : i + 1}</span>
-            <span className={i <= step ? 'text-ink' : 'text-muted'}>{s}</span>
-            {i < steps.length - 1 && <span className="w-4 h-px bg-line-strong" />}
-          </li>
-        ))}
-      </ol>
-      <div className="min-h-[170px]">
-        <AnimatePresence mode="wait">
-          <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }}>
-            {step === 0 && (
-              <div className="grid gap-2">
-                {DOCTORS.map((d) => (
-                  <button key={d.name} onClick={() => { setDoc(d); setStep(1) }} className="flex items-center gap-3 p-3 rounded-xl border border-line hover:border-[color-mix(in_srgb,var(--cyan)_50%,transparent)] text-left transition-colors">
-                    <span className="grid place-items-center w-8 h-8 rounded-lg bg-surface-hi text-cyan-ink"><Stethoscope size={15} /></span>
-                    <span className="text-sm font-medium">{d.name}</span>
-                    <span className="text-xs text-muted ml-auto">{d.spec}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {step === 1 && (
-              <div>
-                <p className="text-sm mb-3">Pick a slot with <b>{doc?.name}</b> on Monday</p>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {SLOTS.map((s, i) => (
-                    <button key={s} disabled={i === 2} onClick={() => { setSlot(s); setStep(2) }} className="h-10 rounded-lg border border-line font-mono text-xs hover:border-[color-mix(in_srgb,var(--cyan)_50%,transparent)] disabled:opacity-30 disabled:line-through">
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {step === 2 && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (name.trim().length < 3) return setErr('Please enter at least 3 characters.')
-                  setErr('')
-                  setStep(3)
-                }}
-              >
-                <label className="text-sm" htmlFor="bk-name">Patient name</label>
-                <input id="bk-name" value={name} onChange={(e) => setName(e.target.value)} className={`mt-2 w-full h-10 px-3 rounded-lg bg-transparent border text-sm outline-none ${err ? 'border-red-500/70' : 'border-line-strong focus:border-cyan'}`} placeholder="e.g. Riya Patel" />
-                {err && <p className="mt-1.5 text-xs text-red-500">{err}</p>}
-                <button className="mt-3 text-xs font-semibold px-3 py-2 rounded-lg bg-gradient-brand text-[#05070d]">Confirm booking</button>
-              </form>
-            )}
-            {step === 3 && (
-              <div className="text-center py-4">
-                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="inline-grid place-items-center w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-500"><Check /></motion.span>
-                <p className="mt-3 font-semibold">Booked with {doc?.name} at {slot}</p>
-                <p className="text-xs text-muted mt-1">Confirmation for {name}. Validated client-side, routed with React Router.</p>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
     </Shell>
   )
 }

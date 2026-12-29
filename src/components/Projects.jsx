@@ -6,13 +6,12 @@ import { projects } from '../data/profile'
 import { GithubIcon, Reveal, SectionHeader } from './ui'
 import ClusterDemo from './demos/ClusterDemo'
 import RosterDemo from './demos/RosterDemo'
-import { BookitDemo, ChatbotDemo, FleetDemo, ShopDemo } from './demos/OtherDemos'
+import { ChatbotDemo, FleetDemo, ShopDemo } from './demos/OtherDemos'
 
 const DEMOS = {
   clusterradar: ClusterDemo,
   'smart-roster': RosterDemo,
   'ai-chatbot': ChatbotDemo,
-  bookit: BookitDemo,
   ecommerce: ShopDemo,
   fleetflow: FleetDemo,
 }
@@ -65,7 +64,7 @@ export default function Projects() {
     <section id="projects" className="mx-auto max-w-7xl px-6 lg:px-8 pt-32">
       <SectionHeader index="03" eyebrow="Project Functions" title="Systems I've built." sub="Invoke one to try a small demo." />
 
-      <div className="-mx-6 px-6 flex lg:grid lg:grid-cols-3 xl:grid-cols-6 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 [scrollbar-width:none] [perspective:1000px]">
+      <div className="-mx-6 px-6 flex lg:grid lg:grid-cols-3 xl:grid-cols-5 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 [scrollbar-width:none] [perspective:1000px]">
         {projects.map((p, i) => {
           const on = p.id === activeId
           return (
